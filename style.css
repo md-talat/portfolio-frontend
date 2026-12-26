@@ -844,7 +844,10 @@ figure {
     transform 0.3s,
     box-shadow 0.3s;
 }
-figure:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 0 0 1px var(--o);
+/* Hover only with a mouse, not on phones and tablets */
+@media (hover: hover) and (pointer: fine) {
+  figure:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 0 0 1px var(--o);
+  }
 }
