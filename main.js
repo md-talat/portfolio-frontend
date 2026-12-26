@@ -62,7 +62,10 @@ if (document.getElementById("home")) {
 const fadeObserver = new IntersectionObserver(
   function (entries) {
     entries.forEach(function (entry) {
-      entry.target.classList.toggle("show", entry.isIntersecting);
+      if (entry.isIntersecting) {
+        entry.target.classList.add("show");
+        fadeObserver.unobserve(entry.target); // animate only once
+      }
     });
   },
   { threshold: 0.05 }
