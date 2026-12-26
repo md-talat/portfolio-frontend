@@ -8,7 +8,7 @@
       href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Handlee&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=26" />
   </head>
   <body>
     <header class="pill">
@@ -19,11 +19,16 @@
       <a href="index.html">
         <img src="assets/logo.png" alt="MT" class="logo" />
       </a>
-      <div><button class="btn" id="new">New Article</button></div>
+      <div class="adminbar">
+        <button class="btn" id="login">Login</button>
+        <button class="btn" id="new" hidden>New Article</button>
+        <button class="btn" id="newproject" hidden>New Project</button>
+        <button class="btn" id="logout" hidden>Logout</button>
+      </div>
     </header>
     <section id="content">
       <div class="fade">
-        <h1 class="title">Articles and Research</h1>
+        <h1 class="title">Articles and Researches</h1>
         <div class="blog">
           <aside>
             <input id="q" type="search" placeholder="Search articles" />
@@ -32,34 +37,147 @@
             <h4>Categories</h4>
             <input id="cq" placeholder="Find a category" />
             <div id="cats" class="scroll"></div>
+            <div class="addcat" hidden>
+              <input id="addpost" placeholder="New category" />
+              <button type="button" id="addpostbtn">Add</button>
+            </div>
           </aside>
-          <div id="posts"></div>
+          <div>
+            <div id="posts"></div>
+            <div id="pager" class="pager"></div>
+            <button id="amore" class="btn more" type="button" hidden>Show More</button>
+          </div>
         </div>
       </div>
+      <div id="mine" hidden>
+      <h1 class="title">My Projects</h1>
+      <div class="mygrid">
+        <aside>
+          <h4>Categories</h4>
+          <div id="pcats" class="scroll"></div>
+          <div class="addcat">
+            <input id="addproject" placeholder="New category" />
+            <button type="button" id="addprojectbtn">Add</button>
+          </div>
+        </aside>
+        <div>
+          <div id="plist"></div>
+          <button id="pmore" class="btn more" type="button" hidden>Show More</button>
+        </div>
+      </div>
+    </div>
     </section>
+    <footer class="footer">
+      <div class="fgrid">
+        <div>
+          <img src="assets/logo.png" alt="MT" class="logo" />
+          <h4>Mushfiq Alam Talat</h4>
+          <p>Full Stack Developer &amp; UI/UX Designer. I build responsive websites and clean, modern designs.</p>
+        </div>
+        <div>
+          <h5>Quick Links</h5>
+          <div class="flinks">
+        <a href="index.html#home">Home</a>
+        <a href="index.html#services">Services</a>
+        <a href="index.html#about">About me</a>
+        <a href="index.html#skills">Skills</a>
+        <a href="index.html#projects">Projects</a>
+        <a href="index.html#contact">Contact me</a>
+            <a href="content.html">Content</a>
+          </div>
+        </div>
+        <div>
+          <h5>Get in Touch</h5>
+          <a href="https://mail.google.com/mail/?view=cm&fs=1&to=mushfiqtalat@gmail.com" target="_blank" rel="noopener">mushfiqtalat@gmail.com</a>
+          <a href="https://wa.me/8801711340531" target="_blank" rel="noopener">WhatsApp</a>
+          <a href="https://www.facebook.com/share/1EPaduC56M/" target="_blank" rel="noopener">Facebook</a>
+          <a href="https://www.instagram.com/mushfiq_alam_talat01" target="_blank" rel="noopener">Instagram</a>
+        </div>
+      </div>
+      <div class="fbottom">
+        <span>© 2026 Mushfiq Alam Talat. All rights reserved.</span>
+        <a href="#">Back to top ↑</a>
+      </div>
+    </footer>
+    <dialog id="project" aria-labelledby="ptitle">
+      <button class="close" type="button" aria-label="Close">✕</button>
+      <div class="body">
+        <img id="pimg" alt="" />
+        <h4 id="ptitle"></h4>
+        <p id="pdesc"></p>
+        <div class="stack">
+          <b>Tech Stack</b>
+          <ul id="ptools"></ul>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="loginbox">
+      <div class="xbar"><button type="button" class="x" data-close aria-label="Close">✕</button></div>
+      <form id="loginform">
+        <h3>Admin Login</h3>
+        <input name="user" placeholder="Username" autocomplete="username" required />
+        <input name="pass" type="password" placeholder="Password" autocomplete="current-password" required />
+        <p id="loginerror"></p>
+        <div class="dbtns">
+          <button class="btn solid">Login</button>
+          <button class="btn" type="button" data-close>Cancel</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="pform">
+      <div class="xbar"><button type="button" class="x" data-close aria-label="Close">✕</button></div>
+      <form id="projectform">
+        <h3>New Project</h3>
+        <label>Thumbnail image <input id="pcover" type="file" accept="image/*" required /></label>
+        <input name="name" placeholder="Card title (e.g. Campus Portal)" required />
+        <select id="type"></select>
+        <input id="newtype" placeholder="Or type a new category" />
+        <input name="title" placeholder="Popup heading" required />
+        <textarea name="description" placeholder="Description" rows="6" required></textarea>
+        <b>Tech Stack</b>
+        <div id="toolpick"></div>
+        <select name="visibility" id="pvisibility">
+          <option value="1">Public</option>
+          <option value="0">Private</option>
+        </select>
+        <div class="dbtns">
+          <button class="btn solid">Post</button>
+          <button class="btn" type="button" data-close>Cancel</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="editor">
+      <div class="xbar"><button type="button" class="x" data-close aria-label="Close">✕</button></div>
       <input id="title" placeholder="Article title" />
       <label>
         Cover photo
         <input id="cover" type="file" accept="image/*" />
       </label>
-      <input id="pick" placeholder="Search or type a new category" />
-      <div id="picks" class="scroll"></div>
+      <select id="category"></select>
+      <input id="pick" placeholder="Or type a new category" />
+      <select id="visibility">
+        <option value="1">Public</option>
+        <option value="0">Private</option>
+      </select>
       <div id="tools"></div>
       <div id="body" contenteditable="true"></div>
-      <button class="btn solid" id="post">Post</button>
-      <button class="btn" data-close>Cancel</button>
+      <div class="dbtns">
+        <button class="btn solid" id="post">Post</button>
+        <button class="btn" data-close>Cancel</button>
+      </div>
     </dialog>
     <dialog id="reader">
+      <div class="xbar"><button type="button" class="x" data-close aria-label="Close">✕</button></div>
       <img id="rimg" alt="" />
       <h3 id="rtitle"></h3>
       <small id="rmeta"></small>
       <div id="rbody"></div>
-      <button class="btn" id="edit">Edit</button>
-      <button class="btn" id="del">Delete</button>
-      <button class="btn" data-close>Close</button>
+      <div class="dbtns">
+        <button class="btn" id="edit">Edit</button>
+        <button class="btn" id="del">Delete</button>
+      </div>
     </dialog>
-    <script src="main.js"></script>
-    <script src="content.js"></script>
+    <script src="main.js?v=26"></script>
+    <script src="content.js?v=26"></script>
   </body>
 </html>

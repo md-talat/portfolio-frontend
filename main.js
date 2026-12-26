@@ -131,34 +131,230 @@ if (rings) {
   });
 }
 
-// ===== Project filter buttons =====
-const filterButtons = document.querySelectorAll("[data-f]");
+// ===== Page numbers (also used by the Content page) =====
+function drawPager(box, pageCount, current, onChoose) {
+  box.innerHTML = "";
+  if (pageCount < 2) return;
+  for (let page = 1; page <= pageCount; page++) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = page;
+    button.className = page === current ? "on" : "";
+    button.addEventListener("click", function () {
+      onChoose(page);
+    });
+    box.appendChild(button);
+  }
+}
 
-filterButtons.forEach(function (button) {
-  button.addEventListener("click", function () {
-    filterButtons.forEach(function (other) {
+// ===== Project filter, page numbers and Show More =====
+const gallery = document.querySelector("#projects .grid");
+const tabs = document.querySelector("#projects .tabs");
+const smallScreen = window.matchMedia("(max-width: 1024px), (pointer: coarse)");
+let filter = "All";
+let projectPage = 1;
+let showAll = false;
+
+function renderGallery() {
+  const figures = Array.from(gallery.querySelectorAll("figure"));
+  const matching = figures.filter(function (figure) {
+    return filter === "All" || figure.dataset.t === filter;
+  });
+  const pageCount = Math.ceil(matching.length / 6);
+  projectPage = Math.min(projectPage, pageCount || 1);
+  const start = smallScreen.matches ? 0 : (projectPage - 1) * 6;
+  const end = smallScreen.matches && showAll ? matching.length : start + 6;
+  const visible = matching.slice(start, end);
+
+  // PC: keep the height of two rows, even if a page has fewer projects
+  gallery.style.minHeight = "";
+  if (!smallScreen.matches && pageCount > 1) {
+    figures.forEach(function (figure) {
+      figure.hidden = !matching.slice(0, 6).includes(figure);
+    });
+    gallery.style.minHeight = gallery.offsetHeight + "px";
+  }
+
+  figures.forEach(function (figure) {
+    figure.hidden = !visible.includes(figure);
+  });
+  document.getElementById("more").hidden = !smallScreen.matches || showAll || matching.length <= 6;
+  drawPager(document.getElementById("ppager"), smallScreen.matches ? 0 : pageCount, projectPage, function (page) {
+    const forward = page > projectPage;
+    projectPage = page;
+    swipeGallery(forward);
+  });
+}
+
+// The old page moves out while the new page moves in
+function swipeGallery(forward) {
+  gallery.parentElement.querySelectorAll(".ghost").forEach(function (old) {
+    old.remove();
+  });
+
+  // a copy of the old page that stays on top while it leaves
+  const ghost = gallery.cloneNode(true);
+  ghost.classList.add("ghost");
+  ghost.style.top = gallery.offsetTop + "px";
+  ghost.style.left = gallery.offsetLeft + "px";
+  ghost.style.width = gallery.offsetWidth + "px";
+  gallery.after(ghost);
+  renderGallery();
+
+  const distance = forward ? 100 : -100;
+  const timing = { duration: 700, easing: "ease-in-out" };
+  gallery.animate(
+    [{ transform: "translateX(" + distance + "%)", opacity: 0 }, { transform: "none", opacity: 1 }],
+    timing
+  );
+  ghost.animate(
+    [{ transform: "none", opacity: 1 }, { transform: "translateX(" + -distance + "%)", opacity: 0 }],
+    { duration: 700, easing: "ease-in-out", fill: "forwards" }
+  ).onfinish = function () {
+    ghost.remove();
+  };
+}
+
+// Projects from the database. Without a server, the 6 projects in index.html stay.
+async function loadGallery() {
+  try {
+    const response = await fetch("api/projects?public=1");
+    const list = await response.json();
+    const names = await (await fetch("api/categories?kind=projects")).json();
+
+    // one filter button for every category that has a project
+    tabs.innerHTML = "";
+    ["All"].concat(names).forEach(function (name) {
+      const used = list.some(function (item) {
+        return item.type === name;
+      });
+      if (name !== "All" && !used) return;
+      const button = document.createElement("button");
+      button.className = name === "All" ? "btn solid" : "btn";
+      button.dataset.f = name;
+      button.textContent = name;
+      tabs.appendChild(button);
+    });
+
+    gallery.innerHTML = "";
+    list.forEach(function (item) {
+      const figure = document.createElement("figure");
+      figure.tabIndex = 0;
+      figure.setAttribute("role", "button");
+      figure.dataset.t = item.type;
+      figure.innerHTML = '<img alt=""><figcaption><b></b><span></span></figcaption>';
+      figure.querySelector("img").src = item.cover;
+      figure.querySelector("b").textContent = item.name;
+      figure.querySelector("span").textContent = item.type;
+      figure.project = {
+        title: item.title,
+        description: item.description,
+        tools: JSON.parse(item.tools).map(function (logo) {
+          return { logo: logo, name: toolNames[logo] };
+        })
+      };
+      gallery.appendChild(figure);
+    });
+  } catch (error) {
+    // no server: keep the built-in projects
+  }
+  renderGallery();
+}
+
+const toolNames = {
+  html: "HTML", css: "CSS", js: "JavaScript", Node: "Node.js", Express: "Express.js",
+  Mongodb: "MongoDB", Mongoose: "Mongoose", JWT: "JWT", React: "React", sslcommerz: "SSLCommerz",
+  canva: "Canva", powerpoint: "PowerPoint", premiere: "Premiere Pro", aftereffects: "After Effects"
+};
+
+if (gallery) {
+  tabs.addEventListener("click", function (event) {
+    const button = event.target.closest("[data-f]");
+    if (!button) return;
+    filter = button.dataset.f;
+    projectPage = 1;
+    showAll = false;
+    tabs.querySelectorAll("[data-f]").forEach(function (other) {
       other.classList.toggle("solid", other === button);
     });
+    renderGallery();
+  });
+  document.getElementById("more").addEventListener("click", function () {
+    const hiddenBefore = Array.from(gallery.querySelectorAll("figure[hidden]"));
+    hiddenBefore.forEach(function (figure) {
+      figure.classList.add("fade"); // added while still hidden, so it starts invisible
+    });
+    showAll = true;
+    renderGallery();
 
-    document.querySelectorAll("figure").forEach(function (figure) {
-      figure.hidden = button.dataset.f !== "All" && figure.dataset.t !== button.dataset.f;
+    // the new projects fade in like the other sections
+    hiddenBefore.forEach(function (figure) {
+      if (figure.hidden) {
+        figure.classList.remove("fade");
+        return;
+      }
+      figure.offsetWidth; // draw it hidden first, so the fade can play
+      fadeObserver.observe(figure);
+      figure.addEventListener("transitionend", function done(event) {
+        if (event.propertyName === "opacity") {
+          figure.classList.remove("fade", "show");
+          figure.removeEventListener("transitionend", done);
+        }
+      });
     });
   });
-});
+  smallScreen.addEventListener("change", renderGallery);
+  window.addEventListener("resize", renderGallery);
+  loadGallery();
+}
 
 // ===== Contact form =====
+// Get your free key at https://web3forms.com and paste it between the quotes
+const WEB3FORMS_KEY = "a4578640-57cb-444e-870b-c3aeff784e6e";
+
 const mailForm = document.getElementById("mail");
 
 if (mailForm) {
-  mailForm.addEventListener("submit", function (event) {
+  const sendButton = mailForm.querySelector("button");
+  const status = document.createElement("p");
+  status.className = "wide";
+  status.id = "mailstatus";
+  status.setAttribute("role", "status");
+  mailForm.appendChild(status);
+
+  mailForm.addEventListener("submit", async function (event) {
     event.preventDefault();
     const data = new FormData(mailForm);
-    const subject = data.get("s") || "Portfolio message";
-    const body = data.get("m") + "\n\n" + data.get("n") + " (" + data.get("e") + ")";
 
-    window.location.href =
-      "mailto:mushfiqtalat@gmail.com?subject=" + encodeURIComponent(subject) +
-      "&body=" + encodeURIComponent(body);
+    if (!WEB3FORMS_KEY) {
+      status.textContent = "The form is not set up yet. Please email mushfiqtalat@gmail.com.";
+      return;
+    }
+
+    sendButton.disabled = true;
+    status.textContent = "Sending…";
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: data.get("s") || "Portfolio message",
+          name: data.get("n"),
+          email: data.get("e"), // your Reply button answers this address
+          message: data.get("m")
+        })
+      });
+      const result = await response.json();
+      if (!result.success) throw new Error(result.message);
+
+      mailForm.reset();
+      mailForm.querySelector("textarea").dispatchEvent(new Event("input")); // word count back to 0
+      status.textContent = "Thank you! Your message has been sent.";
+    } catch (error) {
+      status.textContent = "Not sent. Please try again, or email mushfiqtalat@gmail.com.";
+    }
+    sendButton.disabled = false;
   });
 
   // Message box: 200 words at most
@@ -267,8 +463,8 @@ if (popup) {
 
   function openPopup(figure) {
     const picture = figure.querySelector("img");
-    const number = picture.getAttribute("src").match(/(\d+)\.jpg/)[1];
-    const project = projects[number];
+    const number = (picture.getAttribute("src").match(/(\d+)\.jpg/) || [])[1];
+    const project = figure.project || projects[number];
 
     clearTimeout(closeTimer);
     document.getElementById("pimg").src = picture.src;
@@ -297,17 +493,20 @@ if (popup) {
     }, 300);
   }
 
-  document.querySelectorAll("figure").forEach(function (figure) {
-    figure.addEventListener("click", function () {
-      openPopup(figure);
+  window.openProject = openPopup; // the Content page uses this too
+
+  if (gallery) {
+    gallery.addEventListener("click", function (event) {
+      const figure = event.target.closest("figure");
+      if (figure) openPopup(figure);
     });
-    figure.addEventListener("keydown", function (event) {
-      if (event.key === "Enter" || event.key === " ") {
+    gallery.addEventListener("keydown", function (event) {
+      if (event.target.matches("figure") && (event.key === "Enter" || event.key === " ")) {
         event.preventDefault();
-        openPopup(figure);
+        openPopup(event.target);
       }
     });
-  });
+  }
 
   popup.querySelector(".close").addEventListener("click", closePopup);
 

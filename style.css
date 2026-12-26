@@ -851,3 +851,210 @@ figure {
     box-shadow: 0 0 0 1px var(--o);
   }
 }
+
+/* ===== Page numbers and Show More ===== */
+.pager { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.pager button { width: 38px; height: 38px; border: 1px solid var(--o); border-radius: 8px; background: none; color: #fff; cursor: pointer; }
+.pager button.on { background: var(--o); }
+.more { display: block; width: 100%; margin-top: 20px; text-align: center; }
+.more[hidden], .adminbar [hidden], #mine[hidden], #reader .btn[hidden] { display: none; }
+
+/* ===== Article grid ===== */
+#content .blog { grid-template-columns: 260px minmax(0, 1fr); gap: 30px; }
+#posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; align-items: start; }
+#content #posts .post { grid-template-columns: minmax(0, 1fr); margin: 0; }
+#content #posts .post h4 { font-size: 19px; }
+@media (max-width: 950px) {
+  #content .blog { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ===== Admin ===== */
+.pill > div.adminbar { flex-wrap: wrap; gap: 8px; }
+.controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.switch { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; }
+.switch input { position: absolute; opacity: 0; }
+.switch i { width: 42px; height: 22px; border-radius: 22px; background: #555; position: relative; transition: background 0.3s; }
+.switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 0.3s; }
+.switch input:checked + i { background: var(--o); }
+.switch input:checked + i::after { transform: translateX(20px); }
+.switch input:focus-visible + i { outline: 2px solid #fff; }
+.del { border: 1px solid #e5484d; border-radius: 6px; background: none; color: #ff7b7f; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+#mine { padding: 0 6% 60px; }
+.row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 0; border-bottom: 1px solid #444; }
+#loginform, #projectform { display: flex; flex-direction: column; gap: 12px; }
+#loginform input, #projectform input, #projectform select, #projectform textarea, #visibility { padding: 10px; border: 1px solid #555; border-radius: 8px; background: var(--bg); color: #fff; font: inherit; }
+#loginerror { color: #ff7b7f; }
+#toolpick { max-height: 190px; min-height: 120px; overflow-y: auto; border: 1px solid #555; border-radius: 8px; flex-shrink: 0; }
+#toolpick label { display: flex; align-items: center; gap: 10px; padding: 8px 10px; cursor: pointer; }
+#toolpick img { width: 28px; height: 28px; object-fit: contain; background: #fff; border-radius: 6px; padding: 2px; }
+#cats { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: 4px; }
+#cats button { grid-column: 1; }
+#cats button:first-child { grid-column: 1 / -1; }
+#cats .del { grid-column: 2; }
+#mine h3 { color: #fff; margin-bottom: 10px; }
+
+/* ===== Popups: no border, cross button, button row ===== */
+dialog { border: 0; }
+dialog:not(#project) { padding: 0 24px 24px; }
+.xbar { position: sticky; top: 0; z-index: 2; display: flex; justify-content: flex-end; padding: 12px 0 8px; background: inherit; }
+.x { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--bg); color: #fff; font-size: 15px; cursor: pointer; }
+#loginbox { width: min(380px, 92vw); }
+#loginbox h3 { font-size: 26px; text-align: center; }
+.dbtns { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.dbtns .btn { margin: 0; padding: 8px 26px; font-size: 14px; }
+#loginform .dbtns .btn { flex: 1; padding-left: 8px; padding-right: 8px; }
+
+/* ===== Tech stack list ===== */
+#toolpick label { justify-content: flex-start; }
+#projectform #toolpick input { flex: none; width: 16px; height: 16px; margin: 0; padding: 0; accent-color: var(--o); }
+
+/* ===== New parts on phones ===== */
+@media (max-width: 600px) {
+  dialog:not(#project) { width: 92vw; padding: 0 16px 16px; }
+  #loginbox { width: min(340px, 92vw); }
+  #pform .dbtns, #editor .dbtns, #reader .dbtns { flex-direction: column; }
+  .dbtns .btn { width: 100%; text-align: center; }
+  #pform input, #pform select, #pform textarea { width: 100%; min-width: 0; }
+  #projectform #toolpick input { width: 16px; }
+  .pill > div.adminbar { flex: 1 0 100%; justify-content: center; }
+  .pill:has(#logout:not([hidden])) { flex-wrap: wrap; row-gap: 10px; }
+  .pill:not(:has(#logout:not([hidden]))) > div.adminbar { flex: 1; justify-content: flex-end; }
+  #mine { padding: 0 16px 40px; }
+  #mine .row { flex-direction: column; align-items: stretch; }
+}
+
+/* Hidden checkbox of the switch must not widen the page */
+.switch { position: relative; }
+.switch input { width: 1px; height: 1px; padding: 0; margin: 0; left: 0; }
+
+/* ===== Swipe between project pages ===== */
+#projects { overflow-x: clip; }
+.slide-next { animation: slide-next 0.45s ease; }
+.slide-prev { animation: slide-prev 0.45s ease; }
+@keyframes slide-next { from { transform: translateX(100%); opacity: 0; } }
+@keyframes slide-prev { from { transform: translateX(-100%); opacity: 0; } }
+
+/* ===== Recent posts ===== */
+#content #recent .post { grid-template-columns: 40% minmax(0, 1fr); gap: 14px; align-items: center; margin: 0 0 20px; }
+#content #recent .post img, #content #recent .post .ph { aspect-ratio: 16 / 10; object-fit: cover; }
+#content #recent .post small { display: block; color: #ffb020; font-size: 12px; }
+#content #recent .post h4 { margin: 4px 0 0; font-size: 15px; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+
+/* ===== Wide screens: bigger sidebar, 4 articles at most in a row ===== */
+@media (min-width: 951px) {
+  #content .blog { grid-template-columns: clamp(300px, 28vw, 480px) minmax(0, 1fr); }
+  #posts { grid-template-columns: repeat(auto-fill, minmax(max(220px, 23%), 1fr)); }
+}
+
+/* ===== Projects: equal rows and a slower swipe ===== */
+#projects .grid { align-content: start; }
+.slide-next, .slide-prev { animation-duration: 0.7s; }
+
+/* ===== Recent post date ===== */
+#content #recent .post small { color: var(--o); }
+
+/* ===== Article text always wraps inside its box ===== */
+#body, #rbody { overflow-wrap: anywhere; white-space: normal; }
+#body pre, #rbody pre { white-space: pre-wrap; }
+#body table, #rbody table { width: 100%; border-collapse: collapse; }
+#body td, #body th, #rbody td, #rbody th { border: 1px solid #555; padding: 6px; }
+#editor, #reader { overflow-x: hidden; }
+dialog:focus, dialog:focus-visible { outline: none; }
+
+/* ===== Project description box: fixed size ===== */
+#projectform textarea { resize: none; height: 180px; flex-shrink: 0; overflow-y: auto; }
+
+/* ===== Category lists: 6 categories, then scroll ===== */
+#cats, #pcats { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-rows: 30px; align-content: start; gap: 4px; max-height: 234px; overflow-y: auto; }
+#pcats button { grid-column: 1; }
+#pcats button:first-child { grid-column: 1 / -1; }
+#pcats .del { grid-column: 2; }
+#cats button, #pcats button { text-align: left; }
+.addcat { display: flex; gap: 8px; margin-top: 12px; }
+.addcat[hidden] { display: none; }
+#content .addcat input, #mine .addcat input { flex: 1; min-width: 0; margin: 0; padding: 8px 12px; border: 1px solid #555; border-radius: 8px; background: var(--bg); color: #fff; font: inherit; font-size: 14px; }
+.addcat button { border: 1px solid var(--o); border-radius: 8px; background: none; color: #fff; padding: 0 14px; cursor: pointer; }
+
+/* ===== My Projects with sidebar ===== */
+.mygrid { display: grid; grid-template-columns: clamp(260px, 24vw, 380px) minmax(0, 1fr); gap: 30px; align-items: start; }
+.mygrid aside { background: var(--c); border-radius: 20px; padding: 24px; }
+.mygrid h4 { color: var(--o); margin-bottom: 10px; }
+#pcats button:not(.del) { border: 0; border-radius: 6px; background: none; color: var(--t); padding: 0 10px; cursor: pointer; }
+#pcats button.on:not(.del) { background: var(--o); color: #fff; }
+@media (max-width: 800px) {
+  .mygrid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ===== Dropdown ===== */
+.dd { position: relative; flex-shrink: 0; margin: 4px 0; }
+.dd-btn { width: 100%; display: flex; justify-content: space-between; gap: 12px; padding: 10px; border: 1px solid #555; border-radius: 8px; background: var(--bg); color: #fff; font: inherit; cursor: pointer; }
+.dd-btn::after { content: "▾"; }
+.dd-list { max-height: 190px; overflow-y: auto; border: 1px solid #555; border-radius: 8px; background: var(--bg); margin-top: 4px; }
+.dd-list[hidden] { display: none; }
+.dd-list button { display: block; width: 100%; padding: 8px 10px; border: 0; background: none; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.dd-list button:hover, .dd-list button:focus-visible, .dd-list button.on { color: var(--o); }
+
+/* ===== Old project page while it moves out ===== */
+#projects .grid { position: relative; }
+#projects .grid.ghost { position: absolute; margin: 0; pointer-events: none; }
+#projects .grid.ghost, #projects .grid.ghost * { transition: none; }
+
+/* ===== My Projects: same width and title as articles ===== */
+#mine { padding: 0; margin-top: 70px; }
+@media (min-width: 951px) {
+  .mygrid { grid-template-columns: clamp(300px, 28vw, 480px) minmax(0, 1fr); }
+}
+
+/* ===== Bigger category text ===== */
+#cats, #pcats { grid-auto-rows: 34px; max-height: 262px; }
+#cats button, #pcats button:not(.del) { font-size: 15px; }
+#cats .del, #pcats .del { font-size: 13px; }
+
+/* ===== Smooth 0.3s transitions on the Content page ===== */
+dialog:not(#project), dialog:not(#project)::backdrop {
+  opacity: 0;
+  transition: opacity 0.3s, transform 0.3s, overlay 0.3s allow-discrete, display 0.3s allow-discrete;
+}
+dialog:not(#project) { transform: scale(0.94); }
+dialog:not(#project)[open], dialog:not(#project)[open]::backdrop { opacity: 1; }
+dialog:not(#project)[open] { transform: none; }
+@starting-style {
+  dialog:not(#project)[open], dialog:not(#project)[open]::backdrop { opacity: 0; }
+  dialog:not(#project)[open] { transform: scale(0.94); }
+}
+#posts .post, #plist .row, .dd-list { animation: appear 0.3s ease; }
+#content button, #content .post { transition: background-color 0.3s, color 0.3s, opacity 0.3s, transform 0.3s; }
+@keyframes appear { from { opacity: 0; transform: translateY(10px); } }
+
+/* ===== Project rows open the details popup ===== */
+#plist .row { cursor: pointer; }
+#plist .open { border: 0; background: none; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#mine .more { margin-top: 20px; }
+
+/* ===== Article card hover (mouse only) ===== */
+@media (hover: hover) and (pointer: fine) {
+  #content #posts .post:hover { transform: translateY(-6px); cursor: pointer; }
+}
+
+/* ===== Footer: same dark grey as the navbar ===== */
+.footer { background: var(--c); border-top: 3px solid var(--o); padding: 56px 6% 24px; }
+.fgrid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 40px; }
+.footer .logo { width: 70px; margin-bottom: 14px; }
+.footer h4 { color: #fff; font-size: 20px; }
+.footer h5 { color: #fff; font-size: 17px; margin-bottom: 14px; }
+.footer p { color: var(--t); max-width: 36ch; margin-top: 6px; }
+.footer a { display: block; width: fit-content; color: var(--t); text-decoration: none; padding: 4px 0; transition: color 0.3s; overflow-wrap: anywhere; }
+.footer a:hover, .footer a:focus-visible { color: var(--o); }
+.flinks { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
+.fbottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 36px; padding-top: 20px; border-top: 1px solid #444; color: var(--t); font-size: 14px; }
+@media (max-width: 700px) {
+  .fgrid { grid-template-columns: 1fr; gap: 30px; }
+  .footer { padding: 40px 7% 24px; }
+  .fbottom { flex-direction: column; }
+}
+
+/* ===== Project name turns orange on hover ===== */
+#plist .open b { transition: color 0.3s; }
+@media (hover: hover) {
+  #plist .row:hover .open b { color: var(--o); }
+}
